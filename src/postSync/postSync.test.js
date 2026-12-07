@@ -1,3 +1,6 @@
+// 扩展 API 在测试环境不存在，这里只测纯逻辑
+jest.mock("webextension-polyfill", () => ({}));
+
 // 测试里用极简替身代替真正的 Markdown 渲染（unified 为纯 ESM，Jest 无法加载）
 jest.mock("./markdown", () => ({
   markdownToHtml: (md) =>
@@ -203,5 +206,22 @@ describe("x article placeholders", () => {
     );
     expect(images).toEqual(["https://cdn.com/a.png", "https://cdn.com/b.png"]);
     expect(html).toBe("<p>前</p><p>【配图1】</p><p>文字</p><p>【配图2】</p>");
+  });
+});
+
+describe("weixin login detection", () => {
+  const { parseWeixinMeta } = require("./weixin");
+  test("logged-out page is not mistaken for a token", () => {
+    const html = `data: { t: "", ticket: "", user_name: "", time: "" }; x = { t: ' + (-activeBizIndex * 160) + ' }`;
+    expect(parseWeixinMeta(html)).toBeNull();
+  });
+  test("logged-in page yields token and user", () => {
+    const html = `data: { t: "123456789", ticket: "abc", user_name: "gh_1", time: "1700000000" }`;
+    expect(parseWeixinMeta(html)).toEqual({
+      token: "123456789",
+      ticket: "abc",
+      userName: "gh_1",
+      svrTime: "1700000000",
+    });
   });
 });

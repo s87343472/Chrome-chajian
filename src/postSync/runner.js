@@ -7,6 +7,34 @@ import { publishWeixinDraft } from "./weixin";
 import { fillEditorInPage, readEditorInPage } from "./editorScripts";
 import { fillXArticle } from "./xArticle";
 
+// 各平台登录页地址特征：X 为 /i/flow/login 或 /login，小红书为 /login
+const LOGIN_URL = /\/(i\/flow\/)?login\b|passport\./i;
+
+async function assertEditorReachable(tabId, name, waitMs = 4000) {
+  const end = Date.now() + waitMs;
+  while (Date.now() < end) {
+    const { url = "" } = await browser.tabs.get(tabId);
+    if (LOGIN_URL.test(url)) {
+      throw new Error(
+        `${name}未登录，请先在这个浏览器里登录后再同步（已打开登录页）`
+      );
+    }
+    if (url.startsWith("chrome-error:")) {
+      throw new Error(`${name}编辑页打不开，请检查网络后重试`);
+    }
+    await sleep(500);
+  }
+  // 出错页（如平台拒绝访问）时标签页地址仍是原地址，只能靠注入失败来识别
+  try {
+    await browser.scripting.executeScript({
+      target: { tabId },
+      func: () => true,
+    });
+  } catch {
+    throw new Error(`${name}编辑页没有正常打开，请切到该标签页查看原因`);
+  }
+}
+
 const PUBLISHERS = { zhihu: publishZhihuDraft, weixin: publishWeixinDraft };
 
 function waitTabComplete(tabId, timeoutMs = 30000) {
@@ -97,6 +125,8 @@ export async function syncToPlatform(platformId, article, { onProgress } = {}) {
     });
     result.tabId = tab.id;
     await waitTabComplete(tab.id);
+    // 未登录时平台会在页面加载完后再用脚本跳转到登录页，所以观察几秒再判断
+    await assertEditorReachable(tab.id, platform.name);
     onProgress?.("填写内容");
     const text =
       new DOMParser().parseFromString(html, "text/html").body.textContent || "";

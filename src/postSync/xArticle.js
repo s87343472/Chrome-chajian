@@ -43,11 +43,12 @@ function blobToBase64(blob) {
   });
 }
 
-/** 申请可选的 debugger 权限。必须在用户点击后尽快调用（需要用户手势）。 */
-export function requestDebuggerPermission() {
-  const api = globalThis.chrome?.permissions;
-  if (!api) return Promise.resolve(false);
-  return api.request({ permissions: ["debugger"] });
+/**
+ * 检查 debugger 权限。Chrome 不允许把 debugger 设为可选权限，
+ * 只能在 manifest 的 permissions 里直接声明，所以这里只做存在性检查。
+ */
+export function hasDebuggerPermission() {
+  return Boolean(globalThis.chrome?.debugger?.attach);
 }
 
 function createSession(tabId) {

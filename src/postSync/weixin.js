@@ -24,12 +24,15 @@ const ERRORS = {
 };
 
 export function parseWeixinMeta(html) {
-  const token = html.match(/data:\s*\{[\s\S]*?t:\s*["']([^"']+)["']/)?.[1];
-  if (!token) return null;
+  // 已登录时 token 是纯数字。未登录页面里这些字段是空字符串，
+  // 且页面后面的脚本里还有形如 t: ' + ... 的代码，所以只认数字，并要求账号名非空
+  const token = html.match(/data:\s*\{[\s\S]*?\bt:\s*["'](\d+)["']/)?.[1];
+  const userName = html.match(/user_name:\s*["']([^"']+)["']/)?.[1] || "";
+  if (!token || !userName) return null;
   return {
     token,
     ticket: html.match(/ticket:\s*["']([^"']+)["']/)?.[1] || "",
-    userName: html.match(/user_name:\s*["']([^"']+)["']/)?.[1] || "",
+    userName,
     svrTime:
       html.match(/time:\s*["'](\d+)["']/)?.[1] ||
       String(Math.floor(Date.now() / 1000)),

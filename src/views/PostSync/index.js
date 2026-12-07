@@ -16,7 +16,7 @@ import { fetchArticle, articleFromMarkdown } from "../../postSync/article";
 import { collectLinks, isAffLink } from "../../postSync/links";
 import { PLATFORMS } from "../../postSync/platforms";
 import { syncToPlatform, checkLinksInTab } from "../../postSync/runner";
-import { requestDebuggerPermission } from "../../postSync/xArticle";
+import { hasDebuggerPermission } from "../../postSync/xArticle";
 import {
   loadPostSyncSetting,
   savePostSyncSetting,
@@ -184,9 +184,9 @@ function PlatformRow({ platform, article, affPatterns }) {
   const start = async () => {
     setState({ status: "running", progress: "开始" });
     try {
-      // X 需要 debugger 权限发真实点击；权限申请必须紧跟用户点击，放在最前面
-      if (platform.id === "x" && !(await requestDebuggerPermission())) {
-        throw new Error("需要授予「调试」权限才能自动插入图片");
+      // X 需要 debugger 权限发真实点击（manifest 里直接声明）
+      if (platform.id === "x" && !hasDebuggerPermission()) {
+        throw new Error("插件缺少「调试」权限，无法自动插入图片");
       }
       const result = await syncToPlatform(platform.id, article, {
         onProgress: (progress) =>
