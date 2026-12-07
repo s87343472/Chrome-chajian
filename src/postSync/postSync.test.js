@@ -194,3 +194,14 @@ describe("platforms", () => {
     expect(html).toContain('href="https://a.com/?aff=1"');
   });
 });
+
+describe("x article placeholders", () => {
+  test("replaces images with standalone placeholder paragraphs", () => {
+    const { replaceImagesWithPlaceholders } = require("./xArticle");
+    const { html, images } = replaceImagesWithPlaceholders(
+      '<p>前</p><p><img src="https://cdn.com/a.png"></p><p>文字<img src="https://cdn.com/b.png"></p>'
+    );
+    expect(images).toEqual(["https://cdn.com/a.png", "https://cdn.com/b.png"]);
+    expect(html).toBe("<p>前</p><p>【配图1】</p><p>文字</p><p>【配图2】</p>");
+  });
+});

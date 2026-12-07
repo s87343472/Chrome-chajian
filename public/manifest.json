@@ -96,7 +96,8 @@
     "declarativeNetRequestWithHostAccess"
   ],
   "optional_permissions": [
-    "clipboardRead"
+    "clipboardRead",
+    "debugger"
   ],
   "host_permissions": [
     "<all_urls>"

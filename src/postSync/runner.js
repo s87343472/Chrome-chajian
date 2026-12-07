@@ -5,6 +5,7 @@ import { collectLinks, compareLinks } from "./links";
 import { publishZhihuDraft } from "./zhihu";
 import { publishWeixinDraft } from "./weixin";
 import { fillEditorInPage, readEditorInPage } from "./editorScripts";
+import { fillXArticle } from "./xArticle";
 
 const PUBLISHERS = { zhihu: publishZhihuDraft, weixin: publishWeixinDraft };
 
@@ -97,12 +98,22 @@ export async function syncToPlatform(platformId, article, { onProgress } = {}) {
     result.tabId = tab.id;
     await waitTabComplete(tab.id);
     onProgress?.("填写内容");
-    const text = new DOMParser().parseFromString(html, "text/html").body
-      .innerText;
-    const fill = await runInTab(tab.id, fillEditorInPage, [
-      { title: article.title, html, text: text || "" },
-    ]);
-    result.steps = fill?.steps || ["填写脚本没有返回结果"];
+    const text =
+      new DOMParser().parseFromString(html, "text/html").body.textContent || "";
+    if (platformId === "x") {
+      // X 长文：用 debugger 发真实点击和按键，逐张插图（见 xArticle.js）
+      const fill = await fillXArticle(
+        tab.id,
+        { title: article.title, html, text },
+        { onProgress }
+      );
+      result.steps = fill.steps;
+    } else {
+      const fill = await runInTab(tab.id, fillEditorInPage, [
+        { title: article.title, html, text },
+      ]);
+      result.steps = fill?.steps || ["填写脚本没有返回结果"];
+    }
     result.editUrl = platform.editorUrl;
   }
 
