@@ -56,6 +56,7 @@ const extWebpack = (config, env) => {
   config.entry = {
     popup: paths.appSrc + "/popup.js", // 扩展弹出页面
     options: paths.appSrc + "/options.js", // 扩展设置页面
+    "post-sync": paths.appSrc + "/postSync.js", // 文章同步页面（独立页面，不进内容脚本）
     background: paths.appSrc + "/background.js", // 扩展后台常驻脚本
     content: paths.appSrc + "/content.js", // 内容注入核心脚本
     "injector-subtitle": paths.appSrc + "/injector-subtitle.js", // 字幕注入脚本
@@ -121,6 +122,14 @@ const extWebpack = (config, env) => {
       chunks: ["popup"],
       template: paths.appHtml,
       filename: "popup.html",
+      minify,
+    }),
+    // 文章同步页面
+    new HtmlWebpackPlugin({
+      inject: true,
+      chunks: ["post-sync"],
+      template: paths.appHtml,
+      filename: "post-sync.html",
       minify,
     }),
     new WebpackManifestPlugin({

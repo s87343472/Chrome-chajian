@@ -4,6 +4,7 @@ import {
   DragIndicatorRoundedIcon,
   InsertDriveFileRoundedIcon,
   OpenInNewRoundedIcon,
+  SendRoundedIcon,
   SettingsRoundedIcon,
 } from "../../components/icons";
 import IconButton from "@mui/material/IconButton";
@@ -80,6 +81,22 @@ export default function Header({
         >
           <InsertDriveFileRoundedIcon />
         </IconButton>
+        {isExt && (
+          // 文章同步：在新标签页打开扩展内的同步页面
+          <IconButton
+            onClick={() =>
+              (globalThis.browser || globalThis.chrome).tabs.create({
+                url: (globalThis.browser || globalThis.chrome).runtime.getURL(
+                  "post-sync.html"
+                ),
+              })
+            }
+            aria-label="文章同步"
+            title="文章同步"
+          >
+            <SendRoundedIcon />
+          </IconButton>
+        )}
         <IconButton
           onClick={handleScreenshot}
           aria-label={i18n("image_screenshot_translate", "截图翻译")}
